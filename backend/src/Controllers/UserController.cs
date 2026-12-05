@@ -103,4 +103,24 @@ public class UserController(DatabaseService db) : ControllerBase
             return DatabaseService.ExceptionHandler(exception);
         }
     }
+    
+    [HttpDelete("/api/user/{username}")] 
+    public async Task<IResult> Delete(string username)
+    {
+        try
+        {
+            var result = await db.ExecuteAsync(
+                "DELETE FROM Users WHERE username = ?;",
+                new OdbcParameter("@username", username)
+            );
+
+            if (result == 0) return Results.NotFound();
+            
+            return Results.NoContent();
+        }
+        catch (OdbcException exception)
+        {
+            return DatabaseService.ExceptionHandler(exception);
+        }
+    }
 }
