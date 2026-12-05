@@ -1,0 +1,12 @@
+name: Figueroa-Proyecto-Final
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: proyecto-final
+      POSTGRES_USER: paco
+      POSTGRES_PASSWORD: 12345
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
