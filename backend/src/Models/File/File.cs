@@ -14,10 +14,10 @@ public class File
     {
         return new File
         {
-            FileId = (Guid)row["FileId"],
-            UserId = (Guid)row["UserId"],
-            FileName = (string)row["FileName"],
-            FilePath = (string)row["FilePath"]
+            FileId = (Guid)row["file_id"],
+            UserId = (Guid)row["user_id"],
+            FileName = (string)row["filename"],
+            FilePath = (string)row["filepath"]
         };
     }
 }

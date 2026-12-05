@@ -13,10 +13,10 @@ public class Product
     {
         return new Product
         {
-            ProductId = (Guid)row["FileId"],
-            UserId = (Guid)row["UserId"],
-            Name = (string)row["FileName"],
-            Price = (decimal)row["FilePath"]
+            ProductId = (Guid)row["product_id"],
+            UserId = (Guid)row["user_id"],
+            Name = (string)row["name"],
+            Price = (decimal)row["price"]
         };
     }
 }
