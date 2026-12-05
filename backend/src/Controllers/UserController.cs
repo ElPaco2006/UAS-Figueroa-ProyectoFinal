@@ -38,7 +38,7 @@ public class UserController(DatabaseService db) : ControllerBase
     }
 
     [HttpGet("/api/user/{username}")]
-    public async Task<IResult> Get(string username)
+    public async Task<IResult> Read(string username)
     {
         try
         {
@@ -57,4 +57,6 @@ public class UserController(DatabaseService db) : ControllerBase
             return DatabaseService.ExceptionHandler(exception);
         }
     }
+    
+    
 }
