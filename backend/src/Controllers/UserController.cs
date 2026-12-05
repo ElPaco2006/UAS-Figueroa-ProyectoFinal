@@ -23,13 +23,34 @@ public class UserController(DatabaseService db) : ControllerBase
                 new OdbcParameter("@email", request.Email)
                 );
             
-            return Results.Created("/user/" + request.Username, new CreateResponse
+            return Results.Created("/user/" + request.Username, new UserInfo
             {
                 Username = request.Username,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 Email = request.Email
             });
+        }
+        catch (OdbcException exception)
+        {
+            return DatabaseService.ExceptionHandler(exception);
+        }
+    }
+
+    [HttpGet("/api/user/{username}")]
+    public async Task<IResult> Get(string username)
+    {
+        try
+        {
+            var result = await db.ExecuteQueryAsync(
+                "SELECT * FROM users WHERE username = ?;",
+                new OdbcParameter("@username", username)
+                );
+            
+            if (result.Rows.Count == 0) return Results.NotFound();
+            
+            var user = (UserInfo)result.Rows[0];
+            return Results.Ok(user);
         }
         catch (OdbcException exception)
         {
