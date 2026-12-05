@@ -10,7 +10,7 @@ namespace ProyectoFinal.Controllers;
 public class UserController(DatabaseService db) : ControllerBase
 {
     [HttpPost("/api/user")]
-    public async Task<IResult> Create([FromBody]CreateRequest request)
+    public async Task<IResult> Create([FromBody] CreateRequest request)
     {
         try
         {
@@ -21,8 +21,8 @@ public class UserController(DatabaseService db) : ControllerBase
                 new OdbcParameter("@first_name", request.FirstName),
                 new OdbcParameter("@last_name", request.LastName),
                 new OdbcParameter("@email", request.Email)
-                );
-            
+            );
+
             return Results.Created("/user/" + request.Username, new UserInfo
             {
                 Username = request.Username,
@@ -45,10 +45,10 @@ public class UserController(DatabaseService db) : ControllerBase
             var result = await db.ExecuteQueryAsync(
                 "SELECT * FROM users WHERE username = ?;",
                 new OdbcParameter("@username", username)
-                );
-            
+            );
+
             if (result.Rows.Count == 0) return Results.NotFound();
-            
+
             var user = (UserInfo)result.Rows[0];
             return Results.Ok(user);
         }
@@ -57,6 +57,50 @@ public class UserController(DatabaseService db) : ControllerBase
             return DatabaseService.ExceptionHandler(exception);
         }
     }
-    
-    
+
+    [HttpPatch("/api/user/{username}")]
+    public async Task<IResult> Update(string username, [FromBody] UpdateRequest request)
+    {
+        if (request.Username == "__keep__" &&
+            request.Password == "__keep__" &&
+            request.FirstName == "__keep__" &&
+            request.LastName == "__keep__" &&
+            request.Email == "__keep__")
+            return Results.BadRequest();
+
+        try
+        {
+            var u = await db.ExecuteQueryAsync(
+                "SELECT * FROM users WHERE username = ?;",
+                new OdbcParameter("@username", username)
+            );
+
+            if (u.Rows.Count == 0) return Results.NotFound();
+
+            var new_user = (User)u.Rows[0];
+            if (request.Username != "__keep__") new_user.Username = request.Username;
+            if (request.Password != "__keep__") new_user.Password = request.Password;
+            if (request.FirstName != "__keep__") new_user.FirstName = request.FirstName;
+            if (request.LastName != "__keep__") new_user.LastName = request.LastName;
+            if (request.Email != "__keep__") new_user.Email = request.Email;
+
+            var result = await db.ExecuteAsync(
+                "UPDATE Users SET username = ?, password = ?, first_name = ?, last_name = ?, email = ? WHERE user_id = ?;",
+                new OdbcParameter("@new_username", new_user.Username),
+                new OdbcParameter("@new_password", new_user.Password),
+                new OdbcParameter("@new_first_name", new_user.FirstName),
+                new OdbcParameter("@new_last_name", new_user.LastName),
+                new OdbcParameter("@new_email", new_user.Email),
+                new OdbcParameter("@user_id", new_user.UserId)
+            );
+
+            if (result == 0) return Results.InternalServerError();
+
+            return Results.Ok((UserInfo)new_user);
+        }
+        catch (OdbcException exception)
+        {
+            return DatabaseService.ExceptionHandler(exception);
+        }
+    }
 }
