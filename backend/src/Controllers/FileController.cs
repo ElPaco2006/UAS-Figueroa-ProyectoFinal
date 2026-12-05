@@ -1,7 +1,10 @@
 using System.Data.Odbc;
+using System.Net;
+using System.Net.Sockets;
 using Microsoft.AspNetCore.Mvc;
 using ProyectoFinal.Models.File;
 using ProyectoFinal.Services;
+using File = ProyectoFinal.Models.File.File;
 using FileInfo = ProyectoFinal.Models.File.FileInfo;
 
 namespace ProyectoFinal.Controllers;
@@ -21,10 +24,18 @@ public class FileController(DatabaseService db) : ControllerBase
             );
 
             if (user_id == null) return Results.NotFound();
-            
-            
-            
-            
+
+
+            var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            socket.Bind(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 0));
+            var downloader = new Thread(() => ReceiveAndStoreFile(socket));
+            downloader.Start();
+
+            return Results.Accepted();
+
+            /*
+            try
+
             string filepath = Path.GetRandomFileName() + Path.GetExtension(request.Filename!);
             var result = await db.ExecuteAsync(
                 "INSERT INTO Files (filename, filepath, user_id) VALUES (?, ?, ?);",
@@ -38,6 +49,7 @@ public class FileController(DatabaseService db) : ControllerBase
                 Owner = username,
                 Filename = request.Filename!,
             });
+            */
         }
         catch (OdbcException exception)
         {
@@ -137,5 +149,57 @@ public class FileController(DatabaseService db) : ControllerBase
             return DatabaseService.ExceptionHandler(exception);
         }
         */
+    }
+
+    private void ReceiveAndStoreFile(Socket socket)
+    {
+        try
+        {
+            using (socket)
+            {
+                socket.ReceiveTimeout = 15000;
+
+                var endpoint = socket.LocalEndPoint as IPEndPoint ?? throw new InvalidOperationException();
+                socket.Listen(1);
+                Console.WriteLine("Waiting for a connection at " + endpoint.Address + ":" + endpoint.Port + "...");
+
+                using (var client = socket.Accept())
+                {
+                    Console.WriteLine("Connected");
+                    client.ReceiveTimeout = 15000;
+                    using (var stream = new NetworkStream(client))
+                    {
+                        using (var file = System.IO.File.Open(Path.GetTempFileName(), FileMode.OpenOrCreate,
+                                   FileAccess.Write, FileShare.None))
+                        {
+                            Console.WriteLine("Writing to:  " + file.Name);
+                            var buffer = new byte[4096];
+                            int bytesRead;
+                            while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                file.Write(buffer, 0, bytesRead);
+                            }
+                            
+                            Console.WriteLine("Wrote " + file.Length + " bytes");
+                        }    
+                    }
+                }
+            }
+        }
+        catch (SocketException exception)
+        {
+            if (exception.SocketErrorCode == SocketError.TimedOut)
+            {
+                Console.WriteLine("Connection timed out after 15 seconds.");
+            }
+            else
+            {
+                Console.WriteLine(exception);
+            }
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception);
+        }
     }
 }
