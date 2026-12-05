@@ -31,8 +31,8 @@ public class ProductController(DatabaseService db) : ControllerBase
             return Results.Created($"/user/{username}/{request.Name}", new ProductInfo
             {
                 Owner = username,
-                Name = request.Name,
-                Price = request.Price
+                Name = request.Name!,
+                Price = request.Price!.Value,
             });
         }
         catch (OdbcException exception)

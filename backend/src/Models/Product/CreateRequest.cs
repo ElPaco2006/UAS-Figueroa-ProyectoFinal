@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
+
 namespace ProyectoFinal.Models.Product;
 
 public class CreateRequest
 {
-    public string Name { get; set; } = string.Empty;
-    public decimal Price { get; set; } = 0;
+    [Required] public string? Name { get; set; } = null;
+    [Required] public decimal? Price { get; set; } = null;
 }
