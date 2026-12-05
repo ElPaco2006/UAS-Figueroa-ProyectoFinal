@@ -71,15 +71,15 @@ public class ProductController(DatabaseService db) : ControllerBase
 
         try
         {
-            var u = await db.ExecuteQueryAsync(
+            var p = await db.ExecuteQueryAsync(
                 "SELECT p.* FROM Products p JOIN Users u ON p.user_id = u.user_id WHERE u.username = ? AND p.name = ?;",
                 new OdbcParameter("@username", username),
                 new OdbcParameter("@product_name", product_name)
             );
 
-            if (u.Rows.Count == 0) return Results.NotFound();
+            if (p.Rows.Count == 0) return Results.NotFound();
 
-            var new_product = (Product)u.Rows[0];
+            var new_product = (Product)p.Rows[0];
             if (request.Name != "__keep__") new_product.Name = request.Name;
             if (request.Price != decimal.MinusOne) new_product.Price = request.Price;
 
@@ -87,7 +87,7 @@ public class ProductController(DatabaseService db) : ControllerBase
                 "UPDATE Products SET name = ?, price = ? WHERE product_id = ?;",
                 new OdbcParameter("@new_name", new_product.Name),
                 new OdbcParameter("@new_price", new_product.Price),
-                new OdbcParameter("@product_id", new_product.UserId)
+                new OdbcParameter("@product_id", new_product.ProductId)
             );
 
             if (result == 0) return Results.InternalServerError();
