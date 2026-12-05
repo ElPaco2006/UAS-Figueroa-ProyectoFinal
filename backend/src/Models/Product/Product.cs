@@ -13,10 +13,10 @@ public class Product
     {
         return new Product
         {
-            ProductId = (Guid)row["product_id"],
-            UserId = (Guid)row["user_id"],
-            Name = (string)row["name"],
-            Price = (decimal)row["price"]
+            ProductId = row.Field<Guid>("product_id"),
+            UserId = row.Field<Guid>("user_id"),
+            Name = row.Field<string>("name")!,
+            Price = row.Field<decimal>("price")
         };
     }
 }
