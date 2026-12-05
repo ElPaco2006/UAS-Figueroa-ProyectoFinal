@@ -11,7 +11,8 @@ public class DatabaseService(IConfiguration configuration)
     public const string NotFound = "02000";
     public const string InsufficientPermissions = "42501";
     public const string UniqueViolation = "23505";
-    
+    public const string ForeignKeyViolation = "23503";
+
     public async Task<int> ExecuteAsync(string sql, params OdbcParameter[] parameters)
     {
         await using var connection = new OdbcConnection(_connectionString);
@@ -54,8 +55,17 @@ public class DatabaseService(IConfiguration configuration)
     {
         foreach (OdbcError error in exception.Errors)
         {
-            if (error.SQLState == DatabaseService.InsufficientPermissions) return Results.StatusCode(403);
-            if (error.SQLState == DatabaseService.NotFound) return Results.NotFound();
+            switch (error.SQLState)
+            {
+                case ForeignKeyViolation:
+                    return Results.Conflict("This resource is referenced by others.");
+                case UniqueViolation:
+                    return Results.Conflict("Unique violation.");
+                case InsufficientPermissions:
+                    return Results.StatusCode(403);
+                case NotFound:
+                    return Results.NotFound();
+            }
         }
 
         return Results.InternalServerError();
