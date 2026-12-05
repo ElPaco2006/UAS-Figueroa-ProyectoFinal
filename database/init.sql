@@ -17,7 +17,7 @@ CREATE TABLE Products
     product_id UUID PRIMARY KEY DEFAULT uuidv4(),
     user_id    UUID REFERENCES Users (user_id),
     name       TEXT           NOT NULL,
-    price      NUMERIC(19, 2) NOT NULL
+    price      NUMERIC(19, 2) NOT NULL,
 
     UNIQUE (user_id, name)
 );
