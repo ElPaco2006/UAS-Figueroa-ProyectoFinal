@@ -25,7 +25,7 @@ public class UserController(DatabaseService db) : ControllerBase
 
             return Results.Created("/user/" + request.Username, new UserInfo
             {
-                Username = request.Username,
+                Username = request.Username!,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 Email = request.Email
