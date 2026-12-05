@@ -1,10 +1,7 @@
 using System.Data.Odbc;
 using Microsoft.AspNetCore.Mvc;
 using ProyectoFinal.Models.Product;
-using ProyectoFinal.Models.User;
 using ProyectoFinal.Services;
-using CreateRequest = ProyectoFinal.Models.Product.CreateRequest;
-using UpdateRequest = ProyectoFinal.Models.Product.UpdateRequest;
 
 namespace ProyectoFinal.Controllers;
 
@@ -44,20 +41,21 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpGet("/api/user/{username}")]
-    public async Task<IResult> Read(string username)
+    [HttpGet("/api/user/{username}/products/{product_name}")]
+    public async Task<IResult> Read(string username, string product_name)
     {
         try
         {
             var result = await db.ExecuteQueryAsync(
-                "SELECT * FROM users WHERE username = ?;",
-                new OdbcParameter("@username", username)
+                "SELECT * FROM Products p JOIN Users u ON p.user_id = u.user_id WHERE u.username = ? AND p.name = ?;",
+                new OdbcParameter("@username", username),
+                new OdbcParameter("@product_name", product_name)
             );
 
             if (result.Rows.Count == 0) return Results.NotFound();
 
-            var user = (UserInfo)result.Rows[0];
-            return Results.Ok(user);
+            var product = (ProductInfo)result.Rows[0];
+            return Results.Ok(product);
         }
         catch (OdbcException exception)
         {
@@ -65,45 +63,41 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpPatch("/api/user/{username}")]
-    public async Task<IResult> Update(string username, [FromBody] UpdateRequest request)
+    [HttpPatch("/api/user/{username}/products/{product_name}")]
+    public async Task<IResult> Update(string username, string product_name, [FromBody] UpdateRequest request)
     {
-        if (request.Username == "__keep__" &&
-            request.Password == "__keep__" &&
-            request.FirstName == "__keep__" &&
-            request.LastName == "__keep__" &&
-            request.Email == "__keep__")
+        if (request.Name == "__keep__" && request.Price == decimal.MinusOne)
             return Results.BadRequest();
 
         try
         {
             var u = await db.ExecuteQueryAsync(
-                "SELECT * FROM users WHERE username = ?;",
-                new OdbcParameter("@username", username)
+                "SELECT p.* FROM Products p JOIN Users u ON p.user_id = u.user_id WHERE u.username = ? AND p.name = ?;",
+                new OdbcParameter("@username", username),
+                new OdbcParameter("@product_name", product_name)
             );
 
             if (u.Rows.Count == 0) return Results.NotFound();
 
-            var new_user = (User)u.Rows[0];
-            if (request.Username != "__keep__") new_user.Username = request.Username;
-            if (request.Password != "__keep__") new_user.Password = request.Password;
-            if (request.FirstName != "__keep__") new_user.FirstName = request.FirstName;
-            if (request.LastName != "__keep__") new_user.LastName = request.LastName;
-            if (request.Email != "__keep__") new_user.Email = request.Email;
+            var new_product = (Product)u.Rows[0];
+            if (request.Name != "__keep__") new_product.Name = request.Name;
+            if (request.Price != decimal.MinusOne) new_product.Price = request.Price;
 
             var result = await db.ExecuteAsync(
-                "UPDATE Users SET username = ?, password = ?, first_name = ?, last_name = ?, email = ? WHERE user_id = ?;",
-                new OdbcParameter("@new_username", new_user.Username),
-                new OdbcParameter("@new_password", new_user.Password),
-                new OdbcParameter("@new_first_name", new_user.FirstName),
-                new OdbcParameter("@new_last_name", new_user.LastName),
-                new OdbcParameter("@new_email", new_user.Email),
-                new OdbcParameter("@user_id", new_user.UserId)
+                "UPDATE Products SET name = ?, price = ? WHERE product_id = ?;",
+                new OdbcParameter("@new_name", new_product.Name),
+                new OdbcParameter("@new_price", new_product.Price),
+                new OdbcParameter("@product_id", new_product.UserId)
             );
 
             if (result == 0) return Results.InternalServerError();
 
-            return Results.Ok((UserInfo)new_user);
+            return Results.Ok(new ProductInfo
+            {
+                Owner = username,
+                Name = new_product.Name,
+                Price = new_product.Price,
+            });
         }
         catch (OdbcException exception)
         {
@@ -111,14 +105,15 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpDelete("/api/user/{username}")]
-    public async Task<IResult> Delete(string username)
+    [HttpDelete("/api/user/{username}/products/{product_name}")]
+    public async Task<IResult> Delete(string username, string product_name)
     {
         try
         {
             var result = await db.ExecuteAsync(
-                "DELETE FROM Users WHERE username = ?;",
-                new OdbcParameter("@username", username)
+                "DELETE FROM Products p USING Users u WHERE u.username = ? AND p.name = ?;",
+                new OdbcParameter("@username", username),
+                new OdbcParameter("@product_name", product_name)
             );
 
             if (result == 0) return Results.NotFound();
