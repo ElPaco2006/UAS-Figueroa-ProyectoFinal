@@ -1,10 +1,6 @@
 
 using ProyectoFinal.Services;
 
-const string dir = "/tmp/UAS/ProyectoFinal";
-Directory.CreateDirectory(dir);
-Directory.SetCurrentDirectory(dir);
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
@@ -20,4 +16,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+const string dir = "/tmp/UAS/ProyectoFinal";
+Directory.CreateDirectory(dir);
+Directory.SetCurrentDirectory(dir);
+
 app.Run();
