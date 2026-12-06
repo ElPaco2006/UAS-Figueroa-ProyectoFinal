@@ -2,6 +2,7 @@ using System.Data.Odbc;
 using Microsoft.AspNetCore.Mvc;
 using ProyectoFinal.Models.User;
 using ProyectoFinal.Services;
+using LoginRequest = ProyectoFinal.Models.User.LoginRequest;
 
 namespace ProyectoFinal.Controllers;
 
@@ -9,6 +10,27 @@ namespace ProyectoFinal.Controllers;
 [Route("[controller]")]
 public class UserController(DatabaseService db) : ControllerBase
 {
+    [HttpGet("/api/login")]
+    public async Task<IResult> Create([FromBody] LoginRequest request)
+    {
+        try
+        {
+            var result = await db.ExecuteQueryAsync(
+                "SELECT * FROM Users WHERE username = ? AND password = ?;",
+                new OdbcParameter("@username", request.Username),
+                new OdbcParameter("@password", request.Password)
+            );
+
+            if (result.Rows.Count == 0) return Results.Unauthorized();
+
+            return Results.Created("/user/" + request.Username, (UserInfo)result.Rows[0]);
+        }
+        catch (OdbcException exception)
+        {
+            return DatabaseService.ExceptionHandler(exception);
+        }
+    }
+    
     [HttpPost("/api/user")]
     public async Task<IResult> Create([FromBody] CreateRequest request)
     {
