@@ -29,7 +29,7 @@ CREATE TABLE Files
     filename TEXT NOT NULL,
     filepath TEXT NOT NULL UNIQUE,
 
-    UNIQUE  (user_id, filename),
+    UNIQUE  (user_id, filename)
 );
 
 CREATE TABLE ProductFile

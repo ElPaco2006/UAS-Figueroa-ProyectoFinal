@@ -41,7 +41,7 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpGet("/api/user/{username}/products/{product_name}")]
+    [HttpGet("/api/{username}/products/{product_name}")]
     public async Task<IResult> Read(string username, string product_name)
     {
         try
@@ -63,7 +63,7 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpPatch("/api/user/{username}/products/{product_name}")]
+    [HttpPatch("/api/{username}/products/{product_name}")]
     public async Task<IResult> Update(string username, string product_name, [FromBody] UpdateRequest request)
     {
         if (request.Name == "__keep__" && request.Price == decimal.MinusOne)
@@ -105,7 +105,7 @@ public class ProductController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpDelete("/api/user/{username}/products/{product_name}")]
+    [HttpDelete("/api/{username}/products/{product_name}")]
     public async Task<IResult> Delete(string username, string product_name)
     {
         try

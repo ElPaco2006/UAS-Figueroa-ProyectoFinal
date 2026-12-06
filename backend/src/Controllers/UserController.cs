@@ -37,7 +37,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpGet("/api/user/{username}")]
+    [HttpGet("/api/{username}")]
     public async Task<IResult> Read(string username)
     {
         try
@@ -58,7 +58,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpPatch("/api/user/{username}")]
+    [HttpPatch("/api/{username}")]
     public async Task<IResult> Update(string username, [FromBody] UpdateRequest request)
     {
         if (request.Username == "__keep__" &&
@@ -104,7 +104,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
     
-    [HttpDelete("/api/user/{username}")] 
+    [HttpDelete("/api/{username}")] 
     public async Task<IResult> Delete(string username)
     {
         try
