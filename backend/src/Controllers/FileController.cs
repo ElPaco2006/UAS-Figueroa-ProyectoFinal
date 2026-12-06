@@ -24,32 +24,41 @@ public class FileController(DatabaseService db) : ControllerBase
             );
 
             if (user_id == null) return Results.NotFound();
-
-
+            
             var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             socket.Bind(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 0));
-            var downloader = new Thread(() => ReceiveAndStoreFile(socket));
+            var downloader = new Thread(() =>
+            {
+                var temp_filepath = DownloadFile(socket);
+                if (temp_filepath == null) return;
+
+                var out_dir = $"./Files/{user_id}";
+                var final_filepath = $"{out_dir}/{request.Filename}";
+                var result = db.ExecuteAsync(
+                    "INSERT INTO Files (filename, filepath, user_id) VALUES (?, ?, ?);",
+                    new OdbcParameter("@filename", request.Filename),
+                    new OdbcParameter("@filepath", final_filepath),
+                    new OdbcParameter("@user_id", user_id)
+                ).Result;
+                    
+                if (result == 0)
+                    System.IO.File.Delete(temp_filepath);
+                else
+                {
+                    if (!Directory.Exists(out_dir)) Directory.CreateDirectory(out_dir);
+                    System.IO.File.Move(temp_filepath, final_filepath, true);
+                } 
+            });
             downloader.Start();
 
-            return Results.Accepted();
-
-            /*
-            try
-
-            string filepath = Path.GetRandomFileName() + Path.GetExtension(request.Filename!);
-            var result = await db.ExecuteAsync(
-                "INSERT INTO Files (filename, filepath, user_id) VALUES (?, ?, ?);",
-                new OdbcParameter("@filename", request.Filename),
-                new OdbcParameter("@filepath", filepath),
-                new OdbcParameter("@user_id", user_id)
-            );
-
-            return Results.Accepted($"/user/{username}/{request.Filename}", new FileInfo
+            var uri = $"/api/{username}/files/{request.Filename}";
+            var endpoint = socket.LocalEndPoint as IPEndPoint;
+            return Results.Accepted(uri, new CreateResponse
             {
-                Owner = username,
-                Filename = request.Filename!,
+                Filepath = uri,
+                Host = endpoint!.Address.ToString(),
+                Port = endpoint.Port,
             });
-            */
         }
         catch (OdbcException exception)
         {
@@ -151,7 +160,7 @@ public class FileController(DatabaseService db) : ControllerBase
         */
     }
 
-    private void ReceiveAndStoreFile(Socket socket)
+    private static string? DownloadFile(Socket socket)
     {
         try
         {
@@ -169,7 +178,7 @@ public class FileController(DatabaseService db) : ControllerBase
                     client.ReceiveTimeout = 15000;
                     using (var stream = new NetworkStream(client))
                     {
-                        using (var file = System.IO.File.Open(Path.GetTempFileName(), FileMode.OpenOrCreate,
+                        using (var file = System.IO.File.Open(Path.GetTempFileName(), FileMode.Create,
                                    FileAccess.Write, FileShare.None))
                         {
                             Console.WriteLine("Writing to:  " + file.Name);
@@ -181,6 +190,7 @@ public class FileController(DatabaseService db) : ControllerBase
                             }
                             
                             Console.WriteLine("Wrote " + file.Length + " bytes");
+                            return file.Name;
                         }    
                     }
                 }
@@ -201,5 +211,7 @@ public class FileController(DatabaseService db) : ControllerBase
         {
             Console.WriteLine(exception);
         }
+
+        return null;
     }
 }
