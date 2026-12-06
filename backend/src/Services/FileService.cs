@@ -6,12 +6,7 @@ namespace ProyectoFinal.Services;
 public class FileService
 {
     const string BaseDirectory = "/tmp/UAS/ProyectoFinal";
-    public FileService()
-    {
-        Directory.CreateDirectory(BaseDirectory);
-        Directory.SetCurrentDirectory(BaseDirectory);
-    }
-
+    
     public Socket GetSocket()
     {
         var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -34,6 +29,11 @@ public class FileService
         {
             using (socket)
             {
+                if (!socket.Poll(15000000, SelectMode.SelectRead))
+                {
+                    throw new TimeoutException("Connection timeout.");
+                }
+                
                 using (var client = socket.Accept())
                 {
                     client.ReceiveTimeout = 15000;
@@ -62,6 +62,41 @@ public class FileService
             return null;
         }
     }
+    
+    public void SendFile(Socket socket, string filepath)
+    {
+        try
+        {
+            using (socket)
+            {
+                if (!socket.Poll(15000000, SelectMode.SelectRead))
+                {
+                    throw new TimeoutException("Connection timeout.");
+                }
+                
+                using (var client = socket.Accept())
+                {
+                    client.ReceiveTimeout = 15000;
+
+                    using (var stream = new NetworkStream(client))
+                    using (var file = File.Open(filepath, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        var buffer = new byte[4096];
+                        int bytesRead;
+
+                        while ((bytesRead = file.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            stream.Write(buffer, 0, bytesRead);
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception);
+        }
+    }    
     
     public FileStream GetTempFile()
     {

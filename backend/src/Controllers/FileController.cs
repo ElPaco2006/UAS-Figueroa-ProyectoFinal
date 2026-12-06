@@ -47,7 +47,6 @@ public class FileController(DatabaseService db, FileService fs) : ControllerBase
             var endpoint = socket.LocalEndPoint as IPEndPoint;
             return Results.Accepted(uri, new FileOperation
             {
-                Uri = uri,
                 EndPoint = new EndPoint
                 {
                     Host = endpoint!.Address.ToString(),
@@ -76,11 +75,25 @@ public class FileController(DatabaseService db, FileService fs) : ControllerBase
                 new OdbcParameter("@username", username),
                 new OdbcParameter("@filename", filename)
             );
-
             if (result.Rows.Count == 0) return Results.NotFound();
-
-            var product = (FileInfo)result.Rows[0];
-            return Results.Ok(product);
+            
+            var file = (File)result.Rows[0];
+            var socket =  fs.GetSocket();
+            new Thread(() => fs.SendFile(socket, file.Filepath)).Start();
+            var endpoint = (socket.LocalEndPoint as IPEndPoint)!;
+            return Results.Ok(new FileOperation
+            {
+                File = new FileInfo
+                {
+                    Owner = username,
+                    Filename = filename
+                },
+                EndPoint = new EndPoint
+                {
+                    Host = endpoint.Address.ToString(),
+                    Port = endpoint.Port
+                }
+            });
         }
         catch (OdbcException exception)
         {
@@ -109,8 +122,7 @@ public class FileController(DatabaseService db, FileService fs) : ControllerBase
 
             var result = await db.ExecuteAsync(
                 "UPDATE Files SET filename = ? WHERE file_id = ?;",
-                new OdbcParameter("@filename", newFile.Filename),
-                new OdbcParameter("@product_id", newFile.FileId)
+                new OdbcParameter("@filename", newFile.Filename)
             );
 
             if (result == 0) return Results.InternalServerError();
