@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Odbc;
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,35 @@ namespace ProyectoFinal.Controllers;
 [Route("[controller]")]
 public class FileController(DatabaseService db, FileService fs) : ControllerBase
 {
+    [HttpGet("/api/{username}/files")]
+    public async Task<IResult> Read(string username)
+    {
+        try
+        {
+            var result = await db.ExecuteQueryAsync(
+                "SELECT f.* FROM Files f JOIN Users u ON f.user_id = u.user_id WHERE u.username = ?;",
+                new OdbcParameter("@username", username)
+            );
+            if (result.Rows.Count == 0) return Results.NotFound();
+
+            List<string> files = [];
+            foreach (DataRow row in result.Rows)
+            {
+                files.Add(((File)row).Filename);
+            }
+
+            return Results.Ok(new FilesInfo
+            {
+                Owner = username,
+                Files = files.ToArray()
+            });
+        }
+        catch (OdbcException exception)
+        {
+            return DatabaseService.ExceptionHandler(exception);
+        }
+    }
+    
     [HttpPost("/api/{username}/files")]
     public async Task<IResult> Create(string username, [FromBody] CreateRequest request)
     {
