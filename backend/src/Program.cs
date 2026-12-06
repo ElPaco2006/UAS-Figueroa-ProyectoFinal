@@ -7,6 +7,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddControllers();
 builder.Services.AddSingleton<DatabaseService>();
+builder.Services.AddSingleton<FileService>();
 
 var app = builder.Build();
 
@@ -16,4 +17,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
 app.Run();

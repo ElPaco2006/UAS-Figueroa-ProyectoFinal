@@ -27,7 +27,9 @@ CREATE TABLE Files
     file_id  UUID PRIMARY KEY DEFAULT uuidv4(),
     user_id  UUID REFERENCES Users (user_id),
     filename TEXT NOT NULL,
-    filepath TEXT NOT NULL
+    filepath TEXT NOT NULL UNIQUE,
+
+    UNIQUE  (user_id, filename)
 );
 
 CREATE TABLE ProductFile
