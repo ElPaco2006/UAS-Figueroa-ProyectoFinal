@@ -1,5 +1,7 @@
 import PySimpleGUI as sg
 
+sg.theme('DarkGrey13')
+
 
 class Form:
     def __init__(self):

@@ -1,7 +1,5 @@
 import PySimpleGUI as sg
-from form_manager import Form, change_form
-from api import APIRequest
-from Forms.login import LoginForm
+from form_manager import Form, change_form, form_loop
 
 class MainForm(Form):
     def __init__(self, username):
@@ -18,8 +16,8 @@ class MainForm(Form):
             case 'Archivos':
                 pass
             case 'Cerrar Sesión':
+                from Forms.login import LoginForm
                 change_form(LoginForm())
-
 
     def __build_layout(self):
         layout = [
@@ -32,7 +30,7 @@ class MainForm(Form):
 
         return layout
 
+
 if __name__ == '__main__':
-    from form_manager import form_loop
     change_form(MainForm("admin"))
     form_loop()
