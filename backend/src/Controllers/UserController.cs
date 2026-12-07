@@ -23,7 +23,7 @@ public class UserController(DatabaseService db) : ControllerBase
 
             if (result.Rows.Count == 0) return Results.Unauthorized();
 
-            return Results.Created("/user/" + request.Username, (UserInfo)result.Rows[0]);
+            return Results.Ok((UserInfo)result.Rows[0]);
         }
         catch (OdbcException exception)
         {
