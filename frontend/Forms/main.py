@@ -10,11 +10,14 @@ class MainForm(Form):
     def handle_event(self, event, values):
         match event:
             case 'Usuarios':
-                pass
+                from Forms.user import UserForm
+                change_form(UserForm(self.username))
             case 'Productos':
-                pass
+                from Forms.product import ProductForm
+                change_form(ProductForm(self.username))
             case 'Archivos':
-                pass
+                from Forms.file import FileForm
+                change_form(FileForm(self.username))
             case 'Cerrar Sesión':
                 from Forms.login import LoginForm
                 change_form(LoginForm())
