@@ -1,4 +1,3 @@
-
 import requests
 import PySimpleGUI as sg
 from urllib.parse import urljoin
