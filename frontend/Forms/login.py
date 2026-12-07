@@ -2,6 +2,7 @@ import PySimpleGUI as sg
 from form_manager import Form, change_form
 from api import APIRequest
 
+sg.theme('DarkGrey13')
 
 class LoginForm(Form):
     def __init__(self):

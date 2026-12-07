@@ -24,4 +24,5 @@ def form_loop():
 
 def change_form(form: Form):
     global current_form
+    current_form.window.close()
     current_form = form
