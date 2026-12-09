@@ -28,7 +28,7 @@ class APIRequest:
             if throw: response.raise_for_status()
 
             status = response.status_code
-            result = None
+            result = {}
 
             if 200 <= status < 300:
                 if status != 204:

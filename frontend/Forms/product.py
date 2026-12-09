@@ -15,8 +15,10 @@ class ProductsForm(Form):
     def handle_event(self, event, values):
         match event:
             case '-PRODUCTS-':
-                product_name = values['-PRODUCTS-'][0]
-                change_form(ProductForm(self.username, product_name))
+                products = values['-PRODUCTS-']
+                if len(products) > 0:
+                    product_name = products[0]
+                    change_form(ProductForm(self.username, product_name))
 
             case 'Regresar':
                 from Forms.main import MainForm
@@ -36,6 +38,8 @@ class ProductsForm(Form):
         status_code, data = APIRequest(f'{self.username}/products', 'GET').call()
         if status_code == 200:
             self.products = data['products']
+        elif status_code == 204:
+            self.products = []
 
 
 class ProductForm(Form):
@@ -64,7 +68,7 @@ class ProductForm(Form):
         FIELD_SIZE = 30
         layout = [
             [sg.Push(), sg.Text('Nombre del Producto:'), sg.Text(self.data.get('name', ' '), size=FIELD_SIZE)],
-            [sg.Push(), sg.Text('Precio:'), sg.Text('$' + self.data.get('price', ' '), size=FIELD_SIZE)],
+            [sg.Push(), sg.Text('Precio:'), sg.Text('$' + str(self.data.get('price', ' ')), size=FIELD_SIZE)],
             [sg.Push(), sg.Text('Usuario:'), sg.Text(self.data.get('owner', ' '), size=FIELD_SIZE)],
             [sg.Button('Modificar'), sg.Button('Eliminar')],
             [sg.Button('Regresar')]
