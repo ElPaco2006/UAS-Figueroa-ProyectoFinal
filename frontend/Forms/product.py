@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import PySimpleGUI as sg
 from form_manager import Form, change_form, form_loop
 from api import APIRequest
@@ -18,6 +20,9 @@ class ProductsForm(Form):
                     product_name = products[0]
                     change_form(ProductForm(self.username, product_name))
 
+            case 'Crear':
+                change_form(ProductCreateForm(self.username))
+
             case 'Regresar':
                 from Forms.main import MainForm
                 change_form(MainForm(self.username))
@@ -27,7 +32,7 @@ class ProductsForm(Form):
             [sg.Text(f'Productos de {self.username}')],
             [sg.Listbox(self.products, key='-PRODUCTS-', enable_events=True, select_mode='LISTBOX_SELECT_MODE_SINGLE',
                         size=(30, 15))],
-            [sg.Button('Regresar')],
+            [sg.Button('Regresar'), sg.Button('Crear')],
         ]
 
         return layout
@@ -119,6 +124,57 @@ class ProductEditForm(Form):
                 sg.InputText(self.data.get('price', ''), key='-PRICE-', size=FIELD_SIZE)
             ],
             [sg.Button('Confirmar cambios')],
+            [sg.Button('Regresar')]
+        ]
+
+        return layout
+
+
+class ProductCreateForm(Form):
+    def __init__(self, owner):
+        self.owner = owner
+        super().__init__('Crear Producto')
+
+    def handle_event(self, event, values):
+        match event:
+            case 'Crear':
+                name = values['-NAME-']
+                price = values['-PRICE-']
+
+                if not name:
+                    sg.popup_error('Nombre no especificado')
+                    return
+                if not price:
+                    sg.popup_error('Precio no especificado')
+                    return
+
+                status_code, result = (
+                    APIRequest(f'{self.owner}/products/', 'POST')
+                    .add_param('name', name)
+                    .add_param('price', price)
+                    .call()
+                )
+
+                if status_code == HTTPStatus.CREATED:
+                    sg.popup_ok('Producto creado con exito.')
+                    change_form(ProductForm(result['owner'], result['name']))
+
+            case 'Regresar':
+                change_form(ProductsForm(self.owner))
+
+    def _build_layout(self):
+        FIELD_SIZE = 30
+        FOO = 18
+        layout = [
+            [
+                sg.Text('Nombre del Producto*:', justification='right', size=FOO),
+                sg.InputText('', key='-NAME-', size=FIELD_SIZE)
+            ],
+            [
+                sg.Text('Precio*: $', justification='right', size=FOO),
+                sg.InputText('', key='-PRICE-', size=FIELD_SIZE)
+            ],
+            [sg.Button('Crear')],
             [sg.Button('Regresar')]
         ]
 
