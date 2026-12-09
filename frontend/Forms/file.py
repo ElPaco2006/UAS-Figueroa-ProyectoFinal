@@ -1,9 +1,9 @@
-from fileinput import filename
+from http import HTTPStatus
 
 import PySimpleGUI as sg
 from form_manager import Form, change_form, form_loop
 from api import APIRequest
-
+import os
 
 class FilesForm(Form):
     def __init__(self, username):
@@ -20,6 +20,9 @@ class FilesForm(Form):
                     file = files[0]
                     change_form(FileForm(self.username, file))
 
+            case 'Crear':
+                change_form(FileCreateForm(self.username))
+
             case 'Regresar':
                 from Forms.main import MainForm
                 change_form(MainForm(self.username))
@@ -29,7 +32,7 @@ class FilesForm(Form):
             [sg.Text(f'Archivos de {self.username}')],
             [sg.Listbox(self.files, key='-FILES-', enable_events=True, select_mode='LISTBOX_SELECT_MODE_SINGLE',
                         size=(30, 15))],
-            [sg.Button('Regresar')],
+            [sg.Button('Regresar'), sg.Button('Crear')],
         ]
 
         return layout
@@ -107,6 +110,56 @@ class FileEditForm(Form):
                 sg.InputText(self.filename, key='-FILENAME-', size=FIELD_SIZE)
             ],
             [sg.Button('Confirmar cambios')],
+            [sg.Button('Regresar')]
+        ]
+
+        return layout
+
+
+class FileCreateForm(Form):
+    def __init__(self, owner):
+        self.owner = owner
+        super().__init__('Crear Archivo')
+
+    def handle_event(self, event, values):
+        match event:
+            case 'Crear':
+                filename = values['-FILENAME-']
+                file = values['Seleccionar archivo']
+
+                if not file:
+                    sg.popup_error('No se selecciono ningún archivo')
+                    return
+
+                if not filename:
+                    filename = os.path.basename(file)
+
+                status_code, result = (
+                    APIRequest(f'{self.owner}/files', 'POST')
+                    .add_param('filename', filename)
+                    .call()
+                )
+
+                if status_code == HTTPStatus.ACCEPTED:
+                    pass
+
+
+            case 'Regresar':
+                change_form(FilesForm(self.owner))
+
+    def _build_layout(self):
+        FIELD_SIZE = 30
+        FOO = 18
+        layout = [
+            [
+                sg.Text('Nombre del Archivo:', justification='right', size=FOO),
+                sg.InputText('', key='-FILENAME-', size=FIELD_SIZE)
+            ],
+            [
+                sg.Text(size=FIELD_SIZE, justification='right'),
+                sg.FileBrowse('Seleccionar archivo')
+            ],
+            [sg.Button('Crear', bind_return_key=True)],
             [sg.Button('Regresar')]
         ]
 
