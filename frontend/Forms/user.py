@@ -5,12 +5,10 @@ from api import APIRequest
 
 class UserForm(Form):
     def __init__(self, username):
-        super().__init__()
         self.username = username
         self.user_data = {}
         self.__get_user_info()
-
-        self.window = sg.Window(username, self.__build_layout())
+        super().__init__(username)
 
     def handle_event(self, event, values):
         match event:
@@ -26,7 +24,7 @@ class UserForm(Form):
                 from Forms.main import MainForm
                 change_form(MainForm(self.username))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         layout = [
             [sg.Text(f'Bienvenido "{self.username}"', font=("Arial", 32))],
@@ -48,9 +46,8 @@ class UserForm(Form):
 
 class UserEditForm(Form):
     def __init__(self, data):
-        super().__init__()
         self.data = data
-        self.window = sg.Window(data.get('username'), self.__build_layout())
+        super().__init__(data.get('username'))
 
     def handle_event(self, event, values):
         match event:
@@ -89,7 +86,7 @@ class UserEditForm(Form):
             case 'Regresar':
                 change_form(UserForm(self.data.get('username')))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         FOO = 18
         layout = [

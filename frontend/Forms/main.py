@@ -1,11 +1,11 @@
 import PySimpleGUI as sg
 from form_manager import Form, change_form, form_loop
 
+
 class MainForm(Form):
     def __init__(self, username):
-        super().__init__()
         self.username = username
-        self.window = sg.Window("Login", self.__build_layout())
+        super().__init__(username)
 
     def handle_event(self, event, values):
         match event:
@@ -22,7 +22,7 @@ class MainForm(Form):
                 from Forms.login import LoginForm
                 change_form(LoginForm())
 
-    def __build_layout(self):
+    def _build_layout(self):
         layout = [
             [sg.Text(f'Bienvenido "{self.username}"', font=("Arial", 32))],
             [sg.Button('Este Usuario')],

@@ -4,14 +4,16 @@ sg.theme('DarkGrey13')
 
 
 class Form:
-    def __init__(self):
-        self.window = sg.Window("Empty Form")
+    def __init__(self, title):
+        self.window = sg.Window(title, self._build_layout())
 
     def handle_event(self, event, values):
         pass
 
+    def _build_layout(self):
+        return [[]]
 
-current_form: Form = Form()
+current_form: Form = Form('Empty Form')
 
 
 def form_loop():

@@ -5,12 +5,10 @@ from api import APIRequest
 
 class ProductsForm(Form):
     def __init__(self, username):
-        super().__init__()
         self.username = username
         self.products = []
-
         self.__get_product_list()
-        self.window = sg.Window('Productos', self.__build_layout())
+        super().__init__('Productos')
 
     def handle_event(self, event, values):
         match event:
@@ -24,7 +22,7 @@ class ProductsForm(Form):
                 from Forms.main import MainForm
                 change_form(MainForm(self.username))
 
-    def __build_layout(self):
+    def _build_layout(self):
         layout = [
             [sg.Text(f'Productos de {self.username}')],
             [sg.Listbox(self.products, key='-PRODUCTS-', enable_events=True, select_mode='LISTBOX_SELECT_MODE_SINGLE',
@@ -44,13 +42,11 @@ class ProductsForm(Form):
 
 class ProductForm(Form):
     def __init__(self, username, product_name):
-        super().__init__()
         self.username = username
         self.product_name = product_name
         self.data = {}
         self.__get_product_info()
-
-        self.window = sg.Window(product_name, self.__build_layout())
+        super().__init__(product_name)
 
     def handle_event(self, event, values):
         match event:
@@ -64,7 +60,7 @@ class ProductForm(Form):
             case 'Regresar':
                 change_form(ProductsForm(self.username))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         layout = [
             [sg.Push(), sg.Text('Nombre del Producto:'), sg.Text(self.data.get('name', ' '), size=FIELD_SIZE)],
@@ -84,9 +80,8 @@ class ProductForm(Form):
 
 class ProductEditForm(Form):
     def __init__(self, data):
-        super().__init__()
         self.data = data
-        self.window = sg.Window(data.get('name'), self.__build_layout())
+        super().__init__(data.get('name'))
 
     def handle_event(self, event, values):
         match event:
@@ -111,7 +106,7 @@ class ProductEditForm(Form):
             case 'Regresar':
                 change_form(ProductForm(self.data.get('owner'), self.data.get('name')))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         FOO = 18
         layout = [

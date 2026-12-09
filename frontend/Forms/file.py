@@ -7,12 +7,10 @@ from api import APIRequest
 
 class FilesForm(Form):
     def __init__(self, username):
-        super().__init__()
         self.username = username
         self.files = []
-
         self.__get_files_list()
-        self.window = sg.Window('Archivos', self.__build_layout())
+        super().__init__('Archivos')
 
     def handle_event(self, event, values):
         match event:
@@ -26,7 +24,7 @@ class FilesForm(Form):
                 from Forms.main import MainForm
                 change_form(MainForm(self.username))
 
-    def __build_layout(self):
+    def _build_layout(self):
         layout = [
             [sg.Text(f'Archivos de {self.username}')],
             [sg.Listbox(self.files, key='-FILES-', enable_events=True, select_mode='LISTBOX_SELECT_MODE_SINGLE',
@@ -46,11 +44,9 @@ class FilesForm(Form):
 
 class FileForm(Form):
     def __init__(self, username, filename):
-        super().__init__()
         self.username = username
         self.filename = filename
-
-        self.window = sg.Window(filename, self.__build_layout())
+        super().__init__(filename)
 
     def handle_event(self, event, values):
         match event:
@@ -64,7 +60,7 @@ class FileForm(Form):
             case 'Regresar':
                 change_form(FilesForm(self.username))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         layout = [
             [sg.Push(), sg.Text('Nombre del Archivo:'), sg.Text(self.filename, size=FIELD_SIZE)],
@@ -75,12 +71,12 @@ class FileForm(Form):
 
         return layout
 
+
 class FileEditForm(Form):
     def __init__(self, filename, owner):
-        super().__init__()
         self.filename = filename
         self.owner = owner
-        self.window = sg.Window(filename, self.__build_layout())
+        super().__init__(filename)
 
     def handle_event(self, event, values):
         match event:
@@ -102,7 +98,7 @@ class FileEditForm(Form):
             case 'Regresar':
                 change_form(FileForm(self.owner, self.filename))
 
-    def __build_layout(self):
+    def _build_layout(self):
         FIELD_SIZE = 30
         FOO = 18
         layout = [

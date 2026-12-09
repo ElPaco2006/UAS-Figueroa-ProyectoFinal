@@ -6,8 +6,7 @@ import sys
 
 class LoginForm(Form):
     def __init__(self):
-        super().__init__()
-        self.window = sg.Window("Login", self.__build_layout())
+        super().__init__('Login')
 
     def handle_event(self, event, values):
         match event:
@@ -28,7 +27,7 @@ class LoginForm(Form):
             from Forms.main import MainForm
             change_form(MainForm(user['username']))
 
-    def __build_layout(self):
+    def _build_layout(self):
         layout = [
             [sg.Text('Nombre de Usuario')],
             [sg.InputText(key='-USERNAME-')],
