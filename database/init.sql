@@ -15,7 +15,7 @@ CREATE TABLE Users
 CREATE TABLE Products
 (
     product_id UUID PRIMARY KEY DEFAULT uuidv4(),
-    user_id    UUID REFERENCES Users (user_id),
+    user_id    UUID REFERENCES Users (user_id) ON DELETE CASCADE,
     name       TEXT           NOT NULL,
     price      NUMERIC(19, 2) NOT NULL,
 
@@ -25,18 +25,11 @@ CREATE TABLE Products
 CREATE TABLE Files
 (
     file_id  UUID PRIMARY KEY DEFAULT uuidv4(),
-    user_id  UUID REFERENCES Users (user_id),
+    user_id  UUID REFERENCES Users (user_id) ON DELETE CASCADE,
     filename TEXT NOT NULL,
     filepath TEXT NOT NULL UNIQUE,
 
     UNIQUE  (user_id, filename)
-);
-
-CREATE TABLE ProductFile
-(
-    file_id    UUID REFERENCES Files (file_id),
-    product_id UUID REFERENCES Products (product_id),
-    PRIMARY KEY (file_id, product_id)
 );
 
 INSERT INTO Users (username, password, first_name, last_name, email)

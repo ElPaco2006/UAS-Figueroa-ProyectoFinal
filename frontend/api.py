@@ -19,34 +19,40 @@ class APIRequest:
         return self
 
     def call(self, throw=False):
-        response = requests.request(
-            method=self.method,
-            url=self.url,
-            json=self.params
-        )
+        try:
+            response = requests.request(
+                method=self.method,
+                url=self.url,
+                json=self.params
+            )
+            if throw: response.raise_for_status()
 
-        if throw: response.raise_for_status()
+            status = response.status_code
+            result = None
 
-        status = response.status_code
-        result = None
+            if 200 <= status < 300:
+                if status != 204:
+                    result = response.json()
 
-        if 200 <= status < 300:
-            if status != 204:
-                result = response.json()
+            elif status == 400:
+                sg.popup_error("Solicitud invalida")
 
-        elif status == 400:
-            sg.popup_error("Solicitud invalida")
+            elif status == 401:
+                sg.popup_error("Credenciales invalidas")
 
-        elif status == 401:
-            sg.popup_error("Credenciales invalidas")
+            elif status == 403:
+                sg.popup_error("Acceso denegado")
 
-        elif status == 403:
-            sg.popup_error("Acceso denegado")
+            elif status == 404:
+                sg.popup_error("No encontrado")
+            elif status == 409:
+                sg.popup_error("Conflicto")
+            elif status == 500:
+                sg.popup_error("Server error")
+            else:
+                response.raise_for_status()
 
-        elif status == 404:
-            sg.popup_error("No se pudo encontrar el elemento")
-
-        else:
-            response.raise_for_status()
-
-        return status, result
+            return status, result
+        except requests.exceptions.ConnectionError as e:
+            sg.popup_error('Error conectandose al servidor')
+            return 400, {}
