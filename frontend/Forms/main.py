@@ -9,15 +9,15 @@ class MainForm(Form):
 
     def handle_event(self, event, values):
         match event:
-            case 'Usuarios':
+            case 'Este Usuario':
                 from Forms.user import UserForm
                 change_form(UserForm(self.username))
             case 'Productos':
                 from Forms.product import ProductsForm
                 change_form(ProductsForm(self.username))
             case 'Archivos':
-                from Forms.file import FileForm
-                change_form(FileForm(self.username))
+                from Forms.file import FilesForm
+                change_form(FilesForm(self.username))
             case 'Cerrar Sesión':
                 from Forms.login import LoginForm
                 change_form(LoginForm())
@@ -25,7 +25,7 @@ class MainForm(Form):
     def __build_layout(self):
         layout = [
             [sg.Text(f'Bienvenido "{self.username}"', font=("Arial", 32))],
-            [sg.Button('Usuarios')],
+            [sg.Button('Este Usuario')],
             [sg.Button('Productos')],
             [sg.Button('Archivos')],
             [sg.Button('Cerrar Sesión')]
