@@ -35,7 +35,7 @@ class LoginForm(Form):
             [sg.InputText(key='-USERNAME-')],
             [sg.Text('Contraseña')],
             [sg.InputText(key='-PASSWORD-', password_char='*')],
-            [sg.Button('Iniciar Sesión'), sg.Button('Registrarse')],
+            [sg.Button('Iniciar Sesión', bind_return_key=True), sg.Button('Registrarse')],
             [sg.Button('Salir')]
         ]
 
