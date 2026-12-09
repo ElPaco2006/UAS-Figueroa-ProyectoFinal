@@ -87,7 +87,7 @@ class UserEditForm(Form):
                     change_form(UserForm(result['username']))
 
             case 'Regresar':
-                change_form(UserForm(self.data))
+                change_form(UserForm(self.data.get('username')))
 
     def __build_layout(self):
         FIELD_SIZE = 30

@@ -13,8 +13,8 @@ class MainForm(Form):
                 from Forms.user import UserForm
                 change_form(UserForm(self.username))
             case 'Productos':
-                from Forms.product import ProductForm
-                change_form(ProductForm(self.username))
+                from Forms.product import ProductsForm
+                change_form(ProductsForm(self.username))
             case 'Archivos':
                 from Forms.file import FileForm
                 change_form(FileForm(self.username))
