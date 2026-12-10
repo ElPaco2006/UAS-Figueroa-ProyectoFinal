@@ -23,7 +23,7 @@ public class ProductController(DatabaseService db) : ControllerBase
                 "SELECT * FROM Products p JOIN Users u ON p.user_id = u.user_id WHERE u.username = ?;",
                 new OdbcParameter("@username", username)
             );
-            if (result.Rows.Count == 0) return Results.NotFound();
+            if (result.Rows.Count == 0) return Results.NoContent();
 
             List<string> products = [];
             foreach (DataRow row in result.Rows)

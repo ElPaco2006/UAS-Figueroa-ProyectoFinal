@@ -23,7 +23,7 @@ public class FileController(DatabaseService db, FileService fs) : ControllerBase
                 "SELECT f.* FROM Files f JOIN Users u ON f.user_id = u.user_id WHERE u.username = ?;",
                 new OdbcParameter("@username", username)
             );
-            if (result.Rows.Count == 0) return Results.NotFound();
+            if (result.Rows.Count == 0) return Results.NoContent();
 
             List<string> files = [];
             foreach (DataRow row in result.Rows)

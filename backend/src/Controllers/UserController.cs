@@ -23,7 +23,7 @@ public class UserController(DatabaseService db) : ControllerBase
 
             if (result.Rows.Count == 0) return Results.Unauthorized();
 
-            return Results.Created("/user/" + request.Username, (UserInfo)result.Rows[0]);
+            return Results.Ok((UserInfo)result.Rows[0]);
         }
         catch (OdbcException exception)
         {
@@ -59,7 +59,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpGet("/api/{username}")]
+    [HttpGet("/api/user/{username}")]
     public async Task<IResult> Read(string username)
     {
         try
@@ -80,7 +80,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
 
-    [HttpPatch("/api/{username}")]
+    [HttpPatch("/api/user/{username}")]
     public async Task<IResult> Update(string username, [FromBody] UpdateRequest request)
     {
         if (request.Username == "__keep__" &&
@@ -126,7 +126,7 @@ public class UserController(DatabaseService db) : ControllerBase
         }
     }
     
-    [HttpDelete("/api/{username}")] 
+    [HttpDelete("/api/user/{username}")] 
     public async Task<IResult> Delete(string username)
     {
         try

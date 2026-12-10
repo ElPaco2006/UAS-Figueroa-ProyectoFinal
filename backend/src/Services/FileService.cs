@@ -29,14 +29,14 @@ public class FileService
         {
             using (socket)
             {
-                if (!socket.Poll(15000000, SelectMode.SelectRead))
+                if (!socket.Poll(40000000, SelectMode.SelectRead))
                 {
                     throw new TimeoutException("Connection timeout.");
                 }
                 
                 using (var client = socket.Accept())
                 {
-                    client.ReceiveTimeout = 15000;
+                    //client.ReceiveTimeout = 30000;
 
                     using (var stream = new NetworkStream(client))
                     using (var file = GetTempFile())
@@ -69,14 +69,14 @@ public class FileService
         {
             using (socket)
             {
-                if (!socket.Poll(15000000, SelectMode.SelectRead))
+                if (!socket.Poll(40000000, SelectMode.SelectRead))
                 {
                     throw new TimeoutException("Connection timeout.");
                 }
                 
                 using (var client = socket.Accept())
                 {
-                    client.ReceiveTimeout = 15000;
+                    //client.ReceiveTimeout = 30000;
 
                     using (var stream = new NetworkStream(client))
                     using (var file = File.Open(filepath, FileMode.Open, FileAccess.Read, FileShare.None))
