@@ -1,9 +1,11 @@
+import socket
 from http import HTTPStatus
 
 import PySimpleGUI as sg
 from form_manager import Form, change_form, form_loop
 from api import APIRequest
 import os
+
 
 class FilesForm(Form):
     def __init__(self, username):
@@ -20,7 +22,7 @@ class FilesForm(Form):
                     file = files[0]
                     change_form(FileForm(self.username, file))
 
-            case 'Crear':
+            case 'Subir':
                 change_form(FileCreateForm(self.username))
 
             case 'Regresar':
@@ -32,7 +34,7 @@ class FilesForm(Form):
             [sg.Text(f'Archivos de {self.username}')],
             [sg.Listbox(self.files, key='-FILES-', enable_events=True, select_mode='LISTBOX_SELECT_MODE_SINGLE',
                         size=(30, 15))],
-            [sg.Button('Regresar'), sg.Button('Crear')],
+            [sg.Button('Regresar'), sg.Button('Subir')],
         ]
 
         return layout
@@ -44,6 +46,8 @@ class FilesForm(Form):
         elif status_code == 204:
             self.files = []
 
+
+# Connecting with Server
 
 class FileForm(Form):
     def __init__(self, username, filename):
@@ -119,11 +123,11 @@ class FileEditForm(Form):
 class FileCreateForm(Form):
     def __init__(self, owner):
         self.owner = owner
-        super().__init__('Crear Archivo')
+        super().__init__('Subir Archivo')
 
     def handle_event(self, event, values):
         match event:
-            case 'Crear':
+            case 'Subir':
                 filename = values['-FILENAME-']
                 file = values['Seleccionar archivo']
 
@@ -141,8 +145,15 @@ class FileCreateForm(Form):
                 )
 
                 if status_code == HTTPStatus.ACCEPTED:
-                    pass
-
+                    sg.popup_non_blocking('Enviando archivo...')
+                    host = result['endPoint']['host']
+                    port = result['endPoint']['port']
+                    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                        s.connect((host, port))
+                        with open(file, 'rb') as file:
+                            s.sendfile(file)
+                    sg.popup('Archivo enviado.')
+                    change_form(FileForm(result['owner'], result['filename']))
 
             case 'Regresar':
                 change_form(FilesForm(self.owner))
@@ -159,7 +170,7 @@ class FileCreateForm(Form):
                 sg.Text(size=FIELD_SIZE, justification='right'),
                 sg.FileBrowse('Seleccionar archivo')
             ],
-            [sg.Button('Crear', bind_return_key=True)],
+            [sg.Button('Subir', bind_return_key=True)],
             [sg.Button('Regresar')]
         ]
 
