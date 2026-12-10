@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import requests
 import PySimpleGUI as sg
 from urllib.parse import urljoin
@@ -12,9 +14,7 @@ class APIRequest:
         self.method = method.upper()
 
     def add_param(self, key, value):
-        if key in self.params:
-            raise ValueError(f"Parameter already exists: {key}")
-
+        if key in self.params: raise ValueError(f"Parameter already exists: {key}")
         self.params[key] = value
         return self
 
@@ -27,32 +27,28 @@ class APIRequest:
             )
             if throw: response.raise_for_status()
 
-            status = response.status_code
             result = {}
-
-            if 200 <= status < 300:
-                if status != 204:
+            if HTTPStatus(response.status_code).is_success:
+                if response.status_code != HTTPStatus.NO_CONTENT:
                     result = response.json()
-
-            elif status == 400:
-                sg.popup_error("Solicitud invalida")
-
-            elif status == 401:
-                sg.popup_error("Credenciales invalidas")
-
-            elif status == 403:
-                sg.popup_error("Acceso denegado")
-
-            elif status == 404:
-                sg.popup_error("No encontrado")
-            elif status == 409:
-                sg.popup_error("Conflicto")
-            elif status == 500:
-                sg.popup_error("Server error")
             else:
-                response.raise_for_status()
+                match response.status_code:
+                    case HTTPStatus.BAD_REQUEST:
+                        sg.popup_error("Solicitud invalida")
+                    case HTTPStatus.UNAUTHORIZED:
+                        sg.popup_error("Credenciales invalidas")
+                    case HTTPStatus.FORBIDDEN:
+                        sg.popup_error("Acceso denegado")
+                    case HTTPStatus.NOT_FOUND:
+                        sg.popup_error("No encontrado")
+                    case HTTPStatus.CONFLICT:
+                        sg.popup_error("Usuario duplicado")
+                    case HTTPStatus.INTERNAL_SERVER_ERROR:
+                        sg.popup_error("Error del servidor")
+                    case _:
+                        sg.popup_error('Error desconocido.')
 
-            return status, result
-        except requests.exceptions.ConnectionError as e:
+            return response.status_code, result
+        except requests.exceptions.ConnectionError as _:
             sg.popup_error('Error conectandose al servidor')
-            return 400, {}
+            return HTTPStatus.REQUEST_TIMEOUT, {}
