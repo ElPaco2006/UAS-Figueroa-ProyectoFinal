@@ -57,6 +57,28 @@ class FileForm(Form):
 
     def handle_event(self, event, values):
         match event:
+            case 'Descargar':
+                status_code, result = APIRequest(f'{self.username}/files/{self.filename}', 'GET').call()
+                if status_code == HTTPStatus.OK:
+                    filename = result['file']['filename']
+                    host = result['endPoint']['host']
+                    port = result['endPoint']['port']
+
+                    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                        s.connect((host, port))
+
+                        save_directory = sg.popup_get_folder('Ubicación de descarga:')
+                        if save_directory is None: return
+                        filepath = os.path.join(save_directory, filename)
+
+                        sg.popup_non_blocking('Descargando...')
+                        with open(filepath, 'wb') as file:
+                            while True:
+                                data = s.recv(4096)
+                                if not data: break
+                                file.write(data)
+                        sg.popup_ok('Descarga finalizada.')
+
             case 'Modificar':
                 change_form(FileEditForm(self.filename, self.username))
             case 'Eliminar':
@@ -72,7 +94,7 @@ class FileForm(Form):
         layout = [
             [sg.Push(), sg.Text('Nombre del Archivo:'), sg.Text(self.filename, size=FIELD_SIZE)],
             [sg.Push(), sg.Text('Usuario:'), sg.Text(self.username, size=FIELD_SIZE)],
-            [sg.Button('Modificar'), sg.Button('Eliminar')],
+            [sg.Button('Descargar'), sg.Button('Modificar'), sg.Button('Eliminar')],
             [sg.Button('Regresar')]
         ]
 
@@ -153,7 +175,7 @@ class FileCreateForm(Form):
                         with open(file, 'rb') as file:
                             s.sendfile(file)
                     sg.popup('Archivo enviado.')
-                    change_form(FileForm(result['owner'], result['filename']))
+                    change_form(FileForm(result['file']['owner'], result['file']['filename']))
 
             case 'Regresar':
                 change_form(FilesForm(self.owner))
